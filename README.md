@@ -1,66 +1,90 @@
 # FinanceControl
 
-O FinanceControl é um projeto acadêmico de controle financeiro pessoal. A primeira etapa foi dedicada à estrutura da aplicação, ao cadastro de usuários e à autenticação.
+Aplicação acadêmica para registrar contas, acompanhar vencimentos, receber lembretes dentro do dashboard e manter o histórico do que já foi pago.
 
 ## Tecnologias
 
-- Next.js com App Router e TypeScript
-- Tailwind CSS e componentes Shadcn/UI
-- MongoDB Atlas com Mongoose
-- Auth.js v5 com login por email e senha
+- Next.js 16 App Router, React e TypeScript
+- Tailwind CSS e componentes no padrão Shadcn/UI
+- MongoDB Atlas e Mongoose
+- Auth.js (NextAuth v5), credenciais e sessão JWT
 - bcryptjs para armazenar senhas com hash
+- Zustand para estado de interface (modal e data selecionada no calendário)
 
-## Como rodar
+## Executar localmente
 
-Você vai precisar do Node.js, do npm e de uma conexão com o MongoDB Atlas.
-
-1. Instale as dependências:
-
-   ```bash
-   npm install
-   ```
-
-2. Copie o arquivo de exemplo para criar suas variáveis locais:
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-3. Abra `.env.local` e preencha `MONGODB_URI` com a conexão do seu banco Atlas e `AUTH_SECRET` com um segredo seu. Não envie esse arquivo ao GitHub.
-
-4. Inicie o projeto:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Acesse [http://localhost:3000](http://localhost:3000).
-
-## O que já funciona
-
-- Página inicial com acesso ao login e ao cadastro.
-- Cadastro com validação dos campos, confirmação de senha e proteção contra email duplicado.
-- Senha armazenada como hash com bcryptjs.
-- Login e logout com sessão JWT.
-- Página `/dashboard` protegida: sem uma sessão válida, o usuário é enviado para `/login`.
-
-## Onde encontrar as partes principais
-
-- `src/app/`: páginas e rotas da aplicação.
-- `src/app/api/register/route.ts`: endpoint de cadastro.
-- `src/app/api/auth/[...nextauth]/route.ts`: endpoints do Auth.js.
-- `auth.ts`: configuração do login e da sessão.
-- `src/lib/mongodb.ts`: conexão com o MongoDB.
-- `src/models/user.ts`: model do usuário.
-- `src/components/`: formulários e componentes de interface.
-
-O gerenciamento de receitas e despesas, o dashboard financeiro, os gráficos e os filtros ainda serão feitos na próxima etapa do projeto.
-
-## Comandos disponíveis
+Requisitos: Node.js e uma conta/projeto MongoDB Atlas com um cluster e um usuário de banco.
 
 ```bash
-npm run dev    # inicia o servidor local
-npm run build  # gera a versão de produção
-npm start      # inicia a versão de produção após o build
-npm run lint   # verifica o código com ESLint
+npm install
+```
+
+Crie `.env.local` a partir de `.env.example` e informe as variáveis:
+
+```env
+MONGODB_URI="mongodb+srv://USUARIO:SENHA@SEU_CLUSTER.mongodb.net/financecontrol?retryWrites=true&w=majority"
+AUTH_SECRET="gere-um-segredo-privado"
+```
+
+`MONGODB_URI` é a connection string do Atlas com a senha do usuário de banco. Autorize o IP de desenvolvimento em **Network Access**. `AUTH_SECRET` deve ser um valor aleatório, privado e diferente entre ambientes. Não envie `.env.local` ao Git.
+
+Inicie a interface:
+
+```bash
+npm run dev
+```
+
+Abra [http://localhost:3000](http://localhost:3000), crie uma conta de acesso e faça login para entrar no dashboard.
+
+## Funcionalidades
+
+- Cadastro, login e logout com sessão JWT.
+- Senhas protegidas com bcryptjs.
+- Cadastro de contas com nome, vencimento, valor, descrição e antecedência do lembrete.
+- Listagem horizontal de contas pendentes e pagas.
+- Edição, exclusão e mudança do estado de pagamento.
+- Calendário mensal com consulta do histórico de contas por dia.
+- Aviso dentro do dashboard para contas cujo vencimento entrou no prazo de antecedência escolhido.
+
+Os avisos aparecem quando o usuário acessa o dashboard dentro do prazo configurado. Envio por e-mail, SMS ou notificação push não está incluído.
+
+## Organização do código
+
+- `src/app/`: páginas, layout aninhado do dashboard, estados `loading.tsx`/`error.tsx` e Route Handlers.
+- `src/app/api/accounts/route.ts`: leitura e criação das contas autenticadas.
+- `src/app/api/accounts/[id]/route.ts`: edição, pagamento e exclusão de uma conta do usuário autenticado.
+- `src/components/dashboard/`: quadro de contas, modal e calendário interativos.
+- `src/lib/mongodb.ts`: conexão MongoDB reutilizada por cache global (Singleton para hot reload/serverless).
+- `src/models/`: modelos Mongoose de usuário e conta.
+- `src/store/dashboard-store.ts`: estado de UI com Zustand; os dados persistentes continuam no MongoDB.
+- `auth.ts`: configuração de autenticação, JWT e callbacks de sessão.
+
+Todas as consultas de conta são filtradas pelo ID do usuário da sessão. Os Route Handlers também verificam a sessão no servidor; a proteção visual do dashboard não é a única barreira.
+
+## Publicar na Vercel
+
+1. Envie o projeto ao GitHub sem `.env.local`.
+2. Importe o repositório no painel da Vercel.
+3. Em **Settings → Environment Variables**, cadastre `MONGODB_URI` e `AUTH_SECRET` nos ambientes necessários.
+4. No Atlas, autorize conexões do deploy em **Network Access**. A Vercel usa endereços de saída que podem variar; configure uma regra adequada ao seu plano e às suas necessidades de segurança.
+5. Faça o deploy e teste cadastro, login e CRUD no endereço publicado.
+
+Não coloque credenciais diretamente no código ou no README. Na integração Auth.js v5, `AUTH_SECRET` é a variável usada para assinar a sessão.
+
+## Roteiro de demonstração
+
+1. Criar uma conta de usuário e entrar.
+2. Cadastrar uma conta com vencimento próximo e antecedência de lembrete.
+3. Mostrar o aviso no dashboard e o marcador no calendário.
+4. Abrir o cartão, editar os dados e marcar a conta como paga.
+5. Confirmar que ela sai das pendentes, aparece em pagas e continua no histórico do calendário.
+6. Mostrar a edição e a exclusão de uma conta.
+
+## Comandos
+
+```bash
+npm run dev    # servidor de desenvolvimento
+npm run build  # build de produção
+npm start      # servidor de produção após o build
+npm run lint   # ESLint
 ```

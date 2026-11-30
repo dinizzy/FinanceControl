@@ -56,7 +56,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
+    <form method="post" className="space-y-4" onSubmit={handleSubmit}>
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="name">Nome</label>
         <Input id="name" name="name" autoComplete="name" placeholder="Seu nome" minLength={2} maxLength={80} required />

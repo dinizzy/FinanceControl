@@ -17,25 +17,30 @@ export function LoginForm() {
     setError("");
     setLoading(true);
 
-    const formData = new FormData(event.currentTarget);
-    const result = await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirect: false,
-    });
+    try {
+      const formData = new FormData(event.currentTarget);
+      const result = await signIn("credentials", {
+        email: formData.get("email"),
+        password: formData.get("password"),
+        redirect: false,
+      });
 
-    setLoading(false);
-    if (result?.error) {
-      setError("Email ou senha inválidos.");
-      return;
+      if (result?.error) {
+        setError("Email ou senha inválidos.");
+        return;
+      }
+
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Não foi possível concluir o login. Confira a conexão e tente novamente.");
+    } finally {
+      setLoading(false);
     }
-
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
+    <form method="post" className="space-y-5" onSubmit={handleSubmit}>
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="email">Email</label>
         <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@email.com" required />
